@@ -20,9 +20,9 @@
   --color-neutral-100: #0C0E0E; /* Pure dark grey/black titles */
   --color-neutral-50: #050606;
 
-  /* Map white to dark charcoal grey for text-white and black to white for backgrounds */
-  --color-white: #1C1E1E;
-  --color-black: #FFFFFF;
+  /* Keep base semantic tokens aligned with actual light UI expectations */
+  --color-white: #FFFFFF;
+  --color-black: #0C0E0E;
 
   /* Core Palette mappings */
   --color-amber-50: #F4F6F4;

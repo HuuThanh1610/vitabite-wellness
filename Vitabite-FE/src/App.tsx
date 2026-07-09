@@ -78,6 +78,17 @@ export default function App() {
     );
   }
 
+  if (currentSection === "dashboard") {
+    return (
+      <DashboardView
+        onboardingData={onboardingData}
+        onNavigateToSection={navigateTo}
+        todayMeals={todayMeals}
+        onAddMeal={handleAddMeal}
+      />
+    );
+  }
+
   // Standard Premium Workspace Layout with Left Sidebar & Top Header Navigation
   return (
     <div id="workspace-layout-root" className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col font-sans selection:bg-amber-500 selection:text-neutral-950">
@@ -238,14 +249,6 @@ export default function App() {
         {/* Core Workspace content frame */}
         <main id="workspace-viewport" className="flex-1 overflow-y-auto px-6 md:px-10 py-8 relative">
           <div className="max-w-6xl mx-auto">
-            {currentSection === "dashboard" && (
-              <DashboardView
-                onboardingData={onboardingData}
-                onNavigateToSection={navigateTo}
-                todayMeals={todayMeals}
-                onAddMeal={handleAddMeal}
-              />
-            )}
             {currentSection === "scanner" && (
               <ScannerView
                 onAddScannedMeal={handleAddMeal}
