@@ -1,6 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
-import { PrimaryGoal, DietaryPreference, OnboardingData } from "../types";
-import { ArrowLeft, ArrowRight, Check, Sparkles, User, Dumbbell, Apple, Salad, HelpCircle } from "lucide-react";
+import { DietaryPreference, OnboardingData, PrimaryGoal } from "../types";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Dumbbell,
+  Leaf,
+  Salad,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 
 interface OnboardingFlowProps {
   onComplete: (data: OnboardingData) => void;
@@ -8,6 +17,66 @@ interface OnboardingFlowProps {
 }
 
 const ALLERGY_OPTIONS = ["Gluten-Free", "Dairy-Free", "Nut Allergy", "Shellfish"];
+const PREFERENCE_OPTIONS: DietaryPreference[] = [
+  "Vegan",
+  "Keto",
+  "Paleo",
+  "Vegetarian",
+  "Low Carb",
+  "Mediterranean",
+  "No Preference",
+];
+
+const STEP_LABELS = [
+  "Setting the Foundation",
+  "Defining Your Preferences",
+  "Refining the Details",
+  "Reviewing Your Blueprint",
+];
+
+const GOAL_OPTIONS: Array<{
+  value: PrimaryGoal;
+  title: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+  iconBg: string;
+  iconColor: string;
+}> = [
+  {
+    value: "Weight loss",
+    title: "Weight loss",
+    description: "Sustainable reduction through balanced nutrition and metabolic health.",
+    icon: Salad,
+    iconBg: "bg-[#bff0c1]",
+    iconColor: "text-[#345b35]",
+  },
+  {
+    value: "Muscle gain",
+    title: "Muscle gain",
+    description: "Optimized protein focus and recovery protocols for strength.",
+    icon: Dumbbell,
+    iconBg: "bg-[#ffd9d8]",
+    iconColor: "text-[#9c4141]",
+  },
+  {
+    value: "Clean eating",
+    title: "Clean eating",
+    description: "Focus on whole foods, transparency, and holistic detoxification.",
+    icon: Leaf,
+    iconBg: "bg-[#ffd9bd]",
+    iconColor: "text-[#8e4e14]",
+  },
+];
+
+function getProgressWidth(step: number) {
+  return `${(step / 4) * 100}%`;
+}
+
+function getGoalCardClass(isSelected: boolean) {
+  return isSelected
+    ? "border-[#3f6744] bg-[#f3f4ef] shadow-[0_12px_28px_rgba(63,103,68,0.08)]"
+    : "border-[#e8e9e3] bg-[#ffffff] shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:-translate-y-1 hover:shadow-[0_10px_26px_rgba(0,0,0,0.06)]";
+}
 
 export default function OnboardingFlow({ onComplete, onBackToHome }: OnboardingFlowProps) {
   const [step, setStep] = useState<number>(1);
@@ -29,7 +98,7 @@ export default function OnboardingFlow({ onComplete, onBackToHome }: OnboardingF
   const toggleAllergy = (allergy: string) => {
     setSelectedAllergies((current) =>
       current.includes(allergy)
-        ? current.filter((a) => a !== allergy)
+        ? current.filter((item) => item !== allergy)
         : [...current, allergy],
     );
   };
@@ -37,25 +106,19 @@ export default function OnboardingFlow({ onComplete, onBackToHome }: OnboardingF
   const handleNextStep = () => {
     if (step < 3) {
       setStep((current) => current + 1);
-    } else if (step === 3) {
-      // Step 3 to Step 4 transition triggers visual compiler animation
-      setIsCompiling(true);
-      setStep(4);
-      if (compileTimeoutRef.current) {
-        clearTimeout(compileTimeoutRef.current);
-      }
-      compileTimeoutRef.current = setTimeout(() => {
-        setIsCompiling(false);
-      }, 2500); // 2.5s simulated compile
+      return;
     }
-  };
 
-  const handlePrevStep = () => {
-    if (step > 1) {
-      setStep((current) => current - 1);
-    } else {
-      onBackToHome();
+    setIsCompiling(true);
+    setStep(4);
+
+    if (compileTimeoutRef.current) {
+      clearTimeout(compileTimeoutRef.current);
     }
+
+    compileTimeoutRef.current = setTimeout(() => {
+      setIsCompiling(false);
+    }, 2200);
   };
 
   const handleFinish = () => {
@@ -68,275 +131,231 @@ export default function OnboardingFlow({ onComplete, onBackToHome }: OnboardingF
   };
 
   return (
-    <div id="onboarding-root" className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col justify-between py-8 px-6">
-      {/* Header bar */}
-      <div className="max-w-xl mx-auto w-full flex justify-between items-center mb-8">
-        <button 
-          onClick={handlePrevStep}
-          className="flex items-center gap-2 text-neutral-400 hover:text-white transition text-xs font-mono"
-        >
-          <ArrowLeft className="w-4 h-4" /> BACK
-        </button>
-        <span className="text-xs font-mono text-amber-500 tracking-wider">
-          {step < 4 ? `STEP ${step} OF 3` : "OPTIMIZATION PROTOCOL"}
-        </span>
-        <div className="w-24 bg-neutral-900 h-1.5 rounded-full overflow-hidden">
-          <div 
-            className="bg-amber-500 h-full transition-all duration-300"
-            style={{ width: `${step === 4 ? 100 : (step / 3) * 100}%` }}
-          />
+    <main className="min-h-screen bg-[#faf9f6] px-4 py-12 text-[#1a1c19] md:px-10">
+      <div className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-[1280px] flex-col items-center">
+        <div className="w-full max-w-[600px]">
+          <div className="mb-4 flex items-center justify-between gap-6">
+            <span className="text-sm font-bold text-[#3f6744]">Step {step} of 4</span>
+            <button
+              onClick={step === 1 ? onBackToHome : () => setStep((current) => current - 1)}
+              className="text-sm italic text-[#424941] transition hover:text-[#3f6744]"
+              type="button"
+            >
+              {STEP_LABELS[step - 1]}
+            </button>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e2e3de]">
+            <div
+              className="h-full bg-[#3f6744] transition-all duration-700 ease-in-out"
+              style={{ width: getProgressWidth(step) }}
+            />
+          </div>
         </div>
-      </div>
 
-      {/* Primary Onboarding Panel */}
-      <main className="max-w-xl mx-auto w-full flex-1 flex flex-col justify-center">
-        {step === 1 && (
-          <div id="onboarding-step-1" className="space-y-8 animate-fade-in">
-            <div>
-              <h2 className="text-3xl font-display font-extrabold text-white tracking-tight mb-3">
+        <div className="flex w-full flex-1 flex-col items-center justify-center pt-14">
+          {step === 1 && (
+            <section className="w-full max-w-[800px] animate-fade-in">
+              <h1 className="font-display text-center text-[32px] font-semibold leading-[40px] tracking-[0] text-[#1a1c19] md:text-[40px] md:leading-[48px]">
                 What is your primary goal?
-              </h2>
-              <p className="text-neutral-400 text-sm leading-relaxed">
-                We use this to construct your metabolic energy compensation models.
+              </h1>
+              <p className="mx-auto mt-4 max-w-[500px] text-center text-[18px] leading-[28px] text-[#424941]">
+                Select the objective that best aligns with your current wellness aspirations.
               </p>
-            </div>
 
-            <div className="grid grid-cols-1 gap-4">
-              <button
-                onClick={() => setGoal("Weight loss")}
-                className={`p-6 rounded-2xl border text-left flex items-center gap-5 transition cursor-pointer ${
-                  goal === "Weight loss"
-                    ? "border-amber-500 bg-amber-500/5 text-white"
-                    : "border-neutral-800 bg-neutral-900/40 text-neutral-300 hover:border-neutral-700"
-                }`}
-              >
-                <div className={`p-3 rounded-xl ${goal === "Weight loss" ? "bg-amber-500 text-neutral-950" : "bg-neutral-950 text-amber-500"}`}>
-                  <Salad className="w-6 h-6" />
-                </div>
-                <div>
-                  <span className="font-bold text-base block">Weight Optimization & Lean Deficit</span>
-                  <span className="text-xs text-neutral-500 block mt-1">Sustained glycemic index control to burn fatty tissues smoothly.</span>
-                </div>
-              </button>
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+                {GOAL_OPTIONS.map((option) => {
+                  const Icon = option.icon;
+                  const isSelected = goal === option.value;
 
-              <button
-                onClick={() => setGoal("Muscle gain")}
-                className={`p-6 rounded-2xl border text-left flex items-center gap-5 transition cursor-pointer ${
-                  goal === "Muscle gain"
-                    ? "border-amber-500 bg-amber-500/5 text-white"
-                    : "border-neutral-800 bg-neutral-900/40 text-neutral-300 hover:border-neutral-700"
-                }`}
-              >
-                <div className={`p-3 rounded-xl ${goal === "Muscle gain" ? "bg-amber-500 text-neutral-950" : "bg-neutral-950 text-amber-500"}`}>
-                  <Dumbbell className="w-6 h-6" />
-                </div>
-                <div>
-                  <span className="font-bold text-base block">Myofibrillar Muscle Synthesis</span>
-                  <span className="text-xs text-neutral-500 block mt-1">High protein-to-caloric ratio with structured anabolic recovery.</span>
-                </div>
-              </button>
-
-              <button
-                onClick={() => setGoal("Clean eating")}
-                className={`p-6 rounded-2xl border text-left flex items-center gap-5 transition cursor-pointer ${
-                  goal === "Clean eating"
-                    ? "border-amber-500 bg-amber-500/5 text-white"
-                    : "border-neutral-800 bg-neutral-900/40 text-neutral-300 hover:border-neutral-700"
-                }`}
-              >
-                <div className={`p-3 rounded-xl ${goal === "Clean eating" ? "bg-amber-500 text-neutral-950" : "bg-neutral-950 text-amber-500"}`}>
-                  <Apple className="w-6 h-6" />
-                </div>
-                <div>
-                  <span className="font-bold text-base block">Metabolic Rejuvenation & Detox</span>
-                  <span className="text-xs text-neutral-500 block mt-1">Micronutrient dense organic eating to alleviate systemic inflammation.</span>
-                </div>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div id="onboarding-step-2" className="space-y-8 animate-fade-in">
-            <div>
-              <h2 className="text-3xl font-display font-extrabold text-white tracking-tight mb-3">
-                Any dietary preferences?
-              </h2>
-              <p className="text-neutral-400 text-sm leading-relaxed">
-                Our food scan recommendation engine filters out-of-protocol compounds.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              {(
-                [
-                  "Vegan",
-                  "Keto",
-                  "Paleo",
-                  "Vegetarian",
-                  "Low Carb",
-                  "Mediterranean",
-                  "No Preference",
-                ] as DietaryPreference[]
-              ).map((pref) => (
-                <button
-                  key={pref}
-                  onClick={() => setPreference(pref)}
-                  className={`p-4 rounded-xl border text-center font-semibold text-sm transition cursor-pointer ${
-                    preference === pref
-                      ? "border-amber-500 bg-amber-500/5 text-white"
-                      : "border-neutral-800 bg-neutral-900/40 text-neutral-400 hover:border-neutral-700 hover:text-white"
-                  }`}
-                >
-                  {pref}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {step === 3 && (
-          <div id="onboarding-step-3" className="space-y-8 animate-fade-in">
-            <div>
-              <h2 className="text-3xl font-display font-extrabold text-white tracking-tight mb-3">
-                Allergies & Restrictions
-              </h2>
-              <p className="text-neutral-400 text-sm leading-relaxed">
-                Biochemical compounds that triggers negative mucosal gut response.
-              </p>
-            </div>
-
-            <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-3">
-                {ALLERGY_OPTIONS.map((allergy) => {
-                  const isSelected = selectedAllergies.includes(allergy);
                   return (
                     <button
-                      key={allergy}
-                      onClick={() => toggleAllergy(allergy)}
-                      className={`p-4 rounded-xl border flex justify-between items-center font-medium text-sm transition cursor-pointer ${
-                        isSelected
-                          ? "border-amber-500 bg-amber-500/5 text-white"
-                          : "border-neutral-800 bg-neutral-900/40 text-neutral-400 hover:border-neutral-700"
-                      }`}
+                      key={option.value}
+                      onClick={() => setGoal(option.value)}
+                      type="button"
+                      className={`group flex h-full min-h-[340px] flex-col items-start rounded-xl border-2 p-8 text-left transition-all ${getGoalCardClass(isSelected)}`}
                     >
-                      <span>{allergy}</span>
-                      <div className={`w-5 h-5 rounded-md border flex items-center justify-center transition ${
-                        isSelected ? "bg-amber-500 border-amber-500 text-neutral-950" : "border-neutral-700"
-                      }`}>
-                        {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      <div className={`mb-6 flex h-12 w-12 items-center justify-center rounded-full ${option.iconBg} ${option.iconColor}`}>
+                        <Icon className="h-6 w-6" />
                       </div>
+                      <h2 className="font-display text-[24px] font-semibold leading-[32px] tracking-[0] text-[#1a1c19]">
+                        {option.title}
+                      </h2>
+                      <p className="mt-2 text-[16px] leading-[24px] text-[#424941]">
+                        {option.description}
+                      </p>
                     </button>
                   );
                 })}
               </div>
+            </section>
+          )}
 
-              <div className="space-y-2">
-                <label className="text-xs font-mono text-neutral-500 uppercase tracking-widest block">
-                  Custom restrictions (comma-separated)
-                </label>
-                <textarea
-                  value={customRestrictions}
-                  onChange={(e) => setCustomRestrictions(e.target.value)}
-                  placeholder="e.g. Soy, Canola Oil, Cilantro, Nightshades..."
-                  className="w-full bg-neutral-900 border border-neutral-800 rounded-xl p-4 text-sm text-neutral-200 placeholder-neutral-600 focus:outline-none focus:border-amber-500 transition resize-none h-24"
-                />
+          {step === 2 && (
+            <section className="w-full max-w-[800px] animate-fade-in">
+              <h1 className="font-display text-center text-[32px] font-semibold leading-[40px] tracking-[0] text-[#1a1c19] md:text-[40px] md:leading-[48px]">
+                Any dietary preferences?
+              </h1>
+              <p className="mx-auto mt-4 max-w-[500px] text-center text-[18px] leading-[28px] text-[#424941]">
+                This helps us refine your daily menu and expert recommendations.
+              </p>
+
+              <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+                {PREFERENCE_OPTIONS.map((item) => {
+                  const isSelected = preference === item;
+                  return (
+                    <button
+                      key={item}
+                      onClick={() => setPreference(item)}
+                      type="button"
+                      className={`rounded-xl border-2 p-6 text-center transition-all ${
+                        isSelected
+                          ? "border-[#3f6744] bg-[#f3f4ef] shadow-[0_8px_20px_rgba(63,103,68,0.08)]"
+                          : "border-[#e8e9e3] bg-[#ffffff] shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:-translate-y-0.5"
+                      }`}
+                    >
+                      <span className="text-sm font-medium text-[#1a1c19]">{item}</span>
+                    </button>
+                  );
+                })}
               </div>
-            </div>
-          </div>
-        )}
+            </section>
+          )}
 
-        {step === 4 && (
-          <div id="onboarding-step-4" className="space-y-8 text-center animate-fade-in">
-            {isCompiling ? (
-              <div className="py-12 space-y-6 flex flex-col items-center">
-                <div className="relative">
-                  <div className="w-20 h-20 rounded-full border-4 border-amber-500/10 border-t-amber-500 animate-spin" />
-                  <Sparkles className="w-8 h-8 text-amber-500 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 animate-pulse" />
+          {step === 3 && (
+            <section className="w-full max-w-[800px] animate-fade-in">
+              <h1 className="font-display text-center text-[32px] font-semibold leading-[40px] tracking-[0] text-[#1a1c19] md:text-[40px] md:leading-[48px]">
+                Allergies & Restrictions
+              </h1>
+              <p className="mx-auto mt-4 max-w-[500px] text-center text-[18px] leading-[28px] text-[#424941]">
+                Safety is our priority. Let us know what to exclude from your planner.
+              </p>
+
+              <div className="mt-10 rounded-2xl bg-[#ffffff] p-8 shadow-[0_4px_20px_rgba(0,0,0,0.04)] md:p-12">
+                <div className="grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-2">
+                  {ALLERGY_OPTIONS.map((allergy) => {
+                    const isSelected = selectedAllergies.includes(allergy);
+                    return (
+                      <button
+                        key={allergy}
+                        onClick={() => toggleAllergy(allergy)}
+                        type="button"
+                        className="flex items-center gap-4 text-left"
+                      >
+                        <span className={`flex h-6 w-6 items-center justify-center rounded border ${
+                          isSelected ? "border-[#3f6744] bg-[#3f6744] text-[#ffffff]" : "border-[#c2c9be] bg-[#ffffff] text-transparent"
+                        }`}>
+                          <Check className="h-4 w-4" />
+                        </span>
+                        <span className="text-base text-[#1a1c19]">{allergy}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-white">Synthesizing Metabolic Blueprint</h3>
-                  <p className="text-neutral-500 text-xs font-mono mt-2 animate-pulse">
-                    COMPILING SWAP PROTOCOLS ... SECURING ENZYMATIC RATIOS
+
+                <div className="mt-12">
+                  <label className="mb-3 block text-sm font-medium uppercase tracking-[0.01em] text-[#424941]">
+                    Other / Specific Restrictions
+                  </label>
+                  <textarea
+                    value={customRestrictions}
+                    onChange={(event) => setCustomRestrictions(event.target.value)}
+                    placeholder="e.g. Cilantro, Mushrooms, Soy..."
+                    className="min-h-[120px] w-full rounded-xl border-none bg-[#f3f4ef] p-4 text-[#1a1c19] outline-none ring-0 placeholder:text-[#727970] focus:ring-2 focus:ring-[#3f6744]"
+                  />
+                </div>
+              </div>
+            </section>
+          )}
+
+          {step === 4 && (
+            <section className="w-full max-w-[1000px] animate-fade-in">
+              {isCompiling ? (
+                <div className="flex flex-col items-center text-center">
+                  <div className="relative">
+                    <div className="h-20 w-20 rounded-full border-4 border-[#d9dad5] border-t-[#3f6744] animate-spin" />
+                    <Sparkles className="absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 text-[#3f6744]" />
+                  </div>
+                  <h1 className="mt-8 font-display text-[32px] font-semibold leading-[40px] tracking-[0] text-[#1a1c19] md:text-[40px] md:leading-[48px]">
+                    Building your profile
+                  </h1>
+                  <p className="mt-4 max-w-[520px] text-[18px] leading-[28px] text-[#424941]">
+                    We are translating your preferences into a tailored wellness starting point.
                   </p>
                 </div>
-              </div>
-            ) : (
-              <div className="space-y-8">
-                <div className="max-w-sm mx-auto bg-neutral-900/60 border border-neutral-800 rounded-3xl p-8 text-left space-y-6">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-amber-500/10 text-amber-500 p-2 rounded-xl">
-                      <Sparkles className="w-5 h-5" />
+              ) : (
+                <div className="grid gap-6 md:grid-cols-[1.05fr_0.95fr]">
+                  <div className="rounded-2xl bg-[#ffffff] p-8 shadow-[0_4px_20px_rgba(0,0,0,0.04)] md:p-10">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#c0eec1] text-[#274f2e]">
+                        <ShieldCheck className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium uppercase tracking-[0.05em] text-[#424941]">Foundation Ready</p>
+                        <h2 className="font-display text-[24px] font-semibold leading-[32px] text-[#1a1c19]">Your Vitabite profile</h2>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="font-bold text-white text-base">Your Active Protocol</h4>
-                      <span className="text-[10px] text-amber-500 font-mono uppercase tracking-widest">Organic Intelligence compiled</span>
+
+                    <div className="mt-8 space-y-5 rounded-xl bg-[#f3f4ef] p-6">
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-sm font-medium uppercase tracking-[0.05em] text-[#424941]">Goal</span>
+                        <span className="text-base font-medium text-[#1a1c19]">{goal}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-sm font-medium uppercase tracking-[0.05em] text-[#424941]">Preference</span>
+                        <span className="text-base font-medium text-[#1a1c19]">{preference}</span>
+                      </div>
+                      <div className="flex items-start justify-between gap-4">
+                        <span className="pt-1 text-sm font-medium uppercase tracking-[0.05em] text-[#424941]">Restrictions</span>
+                        <span className="max-w-xs text-right text-base leading-6 text-[#1a1c19]">
+                          {selectedAllergies.length > 0 || customRestrictions
+                            ? [...selectedAllergies, ...(customRestrictions ? customRestrictions.split(",").map((item) => item.trim()).filter(Boolean) : [])].join(", ")
+                            : "None registered"}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="border-t border-b border-neutral-800/80 py-4 space-y-3.5">
-                    <div className="flex justify-between items-center text-xs font-mono">
-                      <span className="text-neutral-500 uppercase">Target Goal</span>
-                      <span className="text-amber-500 font-bold">{goal}</span>
+                  <div className="rounded-2xl bg-[#ffffff] p-8 shadow-[0_4px_20px_rgba(0,0,0,0.04)] md:p-10">
+                    <h3 className="font-display text-[32px] font-semibold leading-[40px] tracking-[0] text-[#1a1c19]">Welcome to your new chapter.</h3>
+                    <p className="mt-4 text-[18px] leading-[28px] text-[#424941]">
+                      Your plan is ready. We will use these choices to tailor food scans, recommendations, and your planner experience.
+                    </p>
+                    <div className="mt-8 space-y-4 text-base leading-6 text-[#1a1c19]">
+                      <p>Goal-matched meal guidance is now enabled.</p>
+                      <p>Food recommendations will respect your dietary preferences.</p>
+                      <p>Restrictions will stay in view across planning and analysis flows.</p>
                     </div>
-                    <div className="flex justify-between items-center text-xs font-mono">
-                      <span className="text-neutral-500 uppercase">Preference</span>
-                      <span className="text-white">{preference}</span>
-                    </div>
-                    <div className="flex justify-between items-start text-xs font-mono">
-                      <span className="text-neutral-500 uppercase">Restrictions</span>
-                      <span className="text-neutral-300 text-right max-w-[200px] leading-tight">
-                        {selectedAllergies.length > 0 || customRestrictions
-                          ? [...selectedAllergies, ...(customRestrictions ? customRestrictions.split(",") : [])].join(", ")
-                          : "None Registered"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="text-[10px] text-neutral-500 font-mono uppercase tracking-widest">BIOMETRIC ACTIONS ENFORCED</div>
-                    <ul className="text-xs text-neutral-400 space-y-1.5 leading-relaxed list-disc list-inside">
-                      <li>Glucagon-sensitive insulin leveling enabled</li>
-                      <li>High-contrast automated macro swaps filtered</li>
-                      <li>Expert endocrinologist consult hotkey armed</li>
-                    </ul>
                   </div>
                 </div>
+              )}
+            </section>
+          )}
+        </div>
 
-                <div>
-                  <h2 className="text-3xl font-extrabold text-white tracking-tight mb-3">
-                    Welcome to your new chapter
-                  </h2>
-                  <p className="text-neutral-400 text-sm max-w-sm mx-auto leading-relaxed">
-                    Your metabolic planner has been compiled. Let's enter the clinical workstation.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-      </main>
-
-      {/* Navigation footer */}
-      <div className="max-w-xl mx-auto w-full flex gap-4 mt-8">
-        {step < 4 ? (
-          <button
-            onClick={handleNextStep}
-            className="w-full bg-white hover:bg-neutral-200 text-neutral-950 font-bold py-4 rounded-xl flex items-center justify-center gap-2 transition shadow-xl cursor-pointer"
-          >
-            CONTINUE <ArrowRight className="w-4 h-4" />
-          </button>
-        ) : (
-          !isCompiling && (
+        <div className="flex w-full max-w-[800px] justify-end pt-12">
+          {step < 4 ? (
             <button
-              onClick={handleFinish}
-              className="w-full bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold py-4 rounded-xl flex items-center justify-center gap-2 transition shadow-xl cursor-pointer"
+              onClick={handleNextStep}
+              type="button"
+              className="inline-flex min-h-[68px] min-w-[214px] items-center justify-center gap-3 rounded-xl bg-[#3f6744] px-10 text-[18px] font-medium text-[#ffffff] shadow-[0_12px_24px_rgba(63,103,68,0.24)] transition hover:bg-[#35593a]"
             >
-              LAUNCH DASHBOARD <ArrowRight className="w-4 h-4" />
+              Continue
+              <ArrowRight className="h-6 w-6" />
             </button>
-          )
-        )}
+          ) : (
+            !isCompiling && (
+              <button
+                onClick={handleFinish}
+                type="button"
+                className="inline-flex min-h-[68px] min-w-[214px] items-center justify-center gap-3 rounded-xl bg-[#3f6744] px-10 text-[18px] font-medium text-[#ffffff] shadow-[0_12px_24px_rgba(63,103,68,0.24)] transition hover:bg-[#35593a]"
+              >
+                Launch Dashboard
+                <ArrowRight className="h-6 w-6" />
+              </button>
+            )
+          )}
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
