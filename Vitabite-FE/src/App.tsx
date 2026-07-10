@@ -93,6 +93,10 @@ export default function App() {
     return <ExpertMarketplaceView onNavigateToSection={navigateTo} />;
   }
 
+  if (currentSection === "planner") {
+    return <PlannerView onboardingData={onboardingData} onNavigateToSection={navigateTo} />;
+  }
+
   // Standard Premium Workspace Layout with Left Sidebar & Top Header Navigation
   return (
     <div id="workspace-layout-root" className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col font-sans selection:bg-amber-500 selection:text-neutral-950">
@@ -259,7 +263,6 @@ export default function App() {
                 onNavigateToSection={navigateTo}
               />
             )}
-            {currentSection === "planner" && <PlannerView onboardingData={onboardingData} />}
           </div>
         </main>
 
